@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connect Four Helper</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <h1>Connect Four Helper</h1>
+        <div class="ps-header__tools">
+          <ps-help>
+            <h2>How to play Connect Four</h2>
+            <p>Connect Four is a race to line up four of your pieces. You drop them into a standing grid, so every piece lands on top of the ones below.</p>
+            <h3>The board</h3>
+            <p>The grid has 7 columns and 6 rows. One player is Red and the other is Yellow. Red goes first.</p>
+            <h3>How a turn works</h3>
+            <p>Pick a column that isn't full and drop one of your pieces into it. It falls to the lowest empty spot in that column. Then it's the other player's turn.</p>
+            <h3>Winning</h3>
+            <p>The first player to get four of their pieces in a row wins. The row can go across, up and down, or diagonally. If the grid fills up and nobody has four in a row, the game is a draw.</p>
+            <h3>Tips</h3>
+            <ul>
+              <li>Play in the middle. The center column is part of more fours than any other, so it gives you the most chances.</li>
+              <li>Always check what your opponent is about to make. If they have three in a row with an open spot, block it right away.</li>
+              <li>Before you drop a piece, look at the spot just above it. Don't give your opponent the square they need.</li>
+              <li>Try to set up two threats at once. Your opponent can only block one of them.</li>
+            </ul>
+          </ps-help>
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+      <div class="ps-container ps-panes">
+        <div class="ps-pane">
+          <p class="ps-turn" id="status" aria-live="polite"></p>
+          <div class="board" id="board" role="grid" aria-label="Board"></div>
+          <p class="hint ps-hint" id="hint"></p>
+        </div>
+        <div class="ps-pane ps-pane--middle">
+          <div class="tools">
+            <button type="button" id="switch-turn"></button>
+            <button type="button" id="edit">Edit board</button>
+            <button type="button" id="clear" hidden>Clear board</button>
+          </div>
+          <div class="minniemax"></div>
+        </div>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/plugins/utils/playset-utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/minnie-max@7/minnie-max.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/minnie-max@7/minnie-max-controls.js"></script>
+    <script src="connectfour.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

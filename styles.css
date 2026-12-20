@@ -1,0 +1,91 @@
+/* Connect Four Helper: only what's particular to this app.
+   The frame, controls, pieces and the turn line come from Playset (playset.css). */
+
+/* ---------- board ---------- */
+
+/* A tray of round holes, 7 columns by 6 rows. Each spot is a button: tapping
+   anywhere in a column drops a piece there. */
+.board {
+  --spot: 46px;
+  --ps-ring-gap: var(--ps-surface-3);
+  background: var(--ps-surface-3);
+  border-radius: var(--ps-radius-lg);
+  display: grid;
+  grid-template-columns: repeat(7, var(--spot));
+  margin: 0 auto;
+  padding: 6px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  width: fit-content;
+}
+
+.spot {
+  align-items: center;
+  border-radius: var(--ps-radius-sm);
+  display: flex;
+  height: var(--spot);
+  justify-content: center;
+  transition: background-color var(--ps-ease);
+  width: var(--spot);
+}
+
+.spot > .ps-dot {
+  --ps-dot-size: calc(var(--spot) - 10px);
+  transition: background-color var(--ps-ease), box-shadow var(--ps-ease), opacity var(--ps-ease);
+}
+
+/* An empty hole. */
+.spot.empty > .ps-dot:not(.ps-dot--ghost) {
+  background: var(--ps-surface);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.14);
+}
+
+/* The column the AI suggests, with a faint piece where it would land. */
+.spot.best-column {
+  background: var(--ps-accent-soft);
+  --ps-ring-gap: var(--ps-accent-soft);
+}
+
+.board:not(.over) .spot:not([aria-disabled="true"]):hover,
+.board.editing .spot:hover {
+  background: color-mix(in srgb, var(--ps-accent) 12%, var(--ps-surface-3));
+}
+
+.spot:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.board.editing {
+  outline: 2px dashed var(--ps-accent);
+  outline-offset: 3px;
+}
+
+/* Once someone has won, the four stands out. */
+.spot.dim > .ps-dot {
+  opacity: 0.45;
+}
+
+/* ---------- help ---------- */
+
+.hint {
+  margin: var(--ps-space-4) 6px 0;
+  min-height: 2.8em;
+  text-align: center;
+}
+
+/* ---------- tools ---------- */
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ps-space-2);
+  justify-content: center;
+  margin-top: var(--ps-space-4);
+}
+
+/* Larger screens: the tools sit beside the board, so they start at the top of their pane. */
+@media (min-width: 960px) {
+  .ps-pane > .tools { margin-top: 0; }
+}

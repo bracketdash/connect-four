@@ -1,0 +1,12 @@
+{
+  "name": "connect-four",
+  "private": true,
+  "description": "",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "playset": "^1.1.0",
+    "minnie-max": "^7.0.1"
+  }
+}
