@@ -33,7 +33,6 @@
 
   const symbolOf = (player) => SYMBOLS[player];
   const other = (player) => (player === 1 ? 2 : 1);
-  const otherSymbol = (s) => (s === "r" ? "y" : "r");
 
   function initialState() {
     return { b: ".".repeat(SIZE), w: "" };
@@ -142,7 +141,7 @@
   const api = {
     COLS, ROWS, SIZE, WIN, NAMES, LINES, initialState, isFull, isOver, landing, getMoves, getNextState,
     makesFour, foursOf, playerToMove, settle, stateFor, normalize, promise, getStateScore, outcome,
-    symbolOf, other, otherSymbol,
+    symbolOf, other,
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.ConnectFour = api;

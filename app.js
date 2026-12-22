@@ -24,6 +24,26 @@ const current = (minnie) => {
 /** What the board shows: the game, or the board being edited. */
 const shown = (minnie) => (editing ? { state: C.stateFor(editing.b), player: editing.player } : current(minnie));
 
+/* ---------- the keyboard's place ---------- */
+
+// A spot can't hold the keyboard's focus while it's disabled (once played, or on MinnieMax's
+// turn), so the last one used with the keyboard is remembered, and gets the focus back.
+let keyboardAt = null;
+boardEl.addEventListener("keydown", (e) => { keyboardAt = e.target; });
+document.addEventListener("focusin", (e) => { if (keyboardAt) keyboardAt = boardEl.contains(e.target) ? e.target : null; });
+document.addEventListener("pointerdown", () => { keyboardAt = null; });
+
+/** If the focus was lost from the board, give it to the nearest spot that can take it. */
+function keepKeyboardPlace(els, cols) {
+  const at = els.indexOf(keyboardAt);
+  const now = document.activeElement;
+  if (at < 0 || (now && now !== document.body && !now.disabled)) return;
+  const far = (i) => Math.hypot(Math.floor(i / cols) - Math.floor(at / cols), (i % cols) - (at % cols));
+  let to = -1;
+  els.forEach((el, i) => { if (!el.disabled && el.tabIndex >= 0 && (to < 0 || far(i) < far(to))) to = i; });
+  if (to >= 0) els[to].focus({ preventScroll: true });
+}
+
 /* ---------- drawing ---------- */
 
 function buildBoard() {
@@ -32,7 +52,6 @@ function buildBoard() {
     el.type = "button";
     el.className = "ps-plain spot";
     el.dataset.i = i;
-    el.setAttribute("role", "gridcell");
     el.innerHTML = '<span class="ps-dot"></span>';
     boardEl.appendChild(el);
     return el;
@@ -95,6 +114,7 @@ function render(minnie) {
   editEl.disabled = aiTurn;
   editEl.classList.toggle("ps-btn--primary", !!editing);
   clearEl.hidden = !editing;
+  keepKeyboardPlace(cells, C.COLS);
 }
 
 function hintText(player, over, playing, aiTurn) {
@@ -110,7 +130,7 @@ function hintText(player, over, playing, aiTurn) {
   const mine = Math.ceil(plies / 2);
   if (kind === "win") return mine === 1 ? `${me} wins by dropping a piece in the ringed spot.` : `Best move: the ringed spot. ${me} can force a win in ${mine} moves.`;
   if (kind === "lose") return `${them} can force a win from here. The ringed spot holds out longest.`;
-  return `Best move, looking ${scores[0].depth} moves ahead: the ringed spot.`;
+  return `Best move, looking ${scores[0].depth === 1 ? "1 move" : `${scores[0].depth} moves`} ahead: the ringed spot.`;
 }
 
 /* ---------- thinking ---------- */
@@ -168,12 +188,11 @@ function editSpot(minnie, i) {
 /** Keep the edited board as a new step, so Undo brings back the old one. */
 function stopEditing(minnie) {
   const { b, player } = editing;
-  const { state, player: was } = current(minnie);
+  const { state } = current(minnie);
   editing = null;
   const next = C.stateFor(b);
   if (next.b !== state.b) minnie.pushState(next, player);
-  else if (player !== was) minnie.replaceState(state, player);
-  else think(minnie); // nothing changed: just show the advice again
+  else minnie.replaceState(state, player); // maybe a new turn; either way the game carries on
 }
 
 /** Arrow keys: across the columns while playing, around the board while editing. */
@@ -207,7 +226,8 @@ new MinnieMax({
   getMoves: ({ state }) => C.getMoves(state),
   getNextState: ({ state, player, move }) => C.getNextState(state, player, move),
   getStateScore: ({ state, player, movesRemaining }) => C.getStateScore(state, player, movesRemaining),
-  isGameOver: ({ state }) => C.isOver(state),
+  // While the board is being edited the game waits, so MinnieMax doesn't move and drop the edit.
+  isGameOver: ({ state }) => !!editing || C.isOver(state),
   getStateKey: ({ state, player }) => state.b + player,
   isValidState: ({ state }) => C.normalize(state).b === (state && state.b),
   onChange: ({ minnie }) => {
