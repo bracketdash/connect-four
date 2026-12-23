@@ -6,6 +6,7 @@ const COLOR_CLASS = { r: "ps-dot--red", y: "ps-dot--yellow" };
 const boardEl = document.getElementById("board");
 const statusEl = document.getElementById("status");
 const hintEl = document.getElementById("hint");
+const undoEl = document.getElementById("undo");
 const turnEl = document.getElementById("switch-turn");
 const editEl = document.getElementById("edit");
 const clearEl = document.getElementById("clear");
@@ -66,6 +67,8 @@ function render(minnie) {
   const landings = new Set();
   if (!minnie.editing && !over && !aiTurn) for (let c = 0; c < C.COLS; c++) { const i = C.landing(state.b, c); if (i >= 0) landings.add(i); }
 
+  const last = minnie.editing ? -1 : C.lastMove(minnie.history);
+
   cells.forEach((el, i) => {
     const piece = state.b[i];
     const col = i % C.COLS;
@@ -76,6 +79,7 @@ function render(minnie) {
     dot.className = "ps-dot" + (piece !== "." ? " " + COLOR_CLASS[piece] : best ? " ps-dot--ghost " + COLOR_CLASS[symbol] + " is-suggested" : "");
     dot.classList.toggle("is-won", won.has(i));
     el.classList.toggle("empty", piece === ".");
+    el.classList.toggle("last", i === last);
     el.classList.toggle("best-column", col === bestCol);
     el.classList.toggle("dim", over && !!state.w && !won.has(i));
     // Taps anywhere in a column drop a piece there; the keyboard stops at the spot it lands.
@@ -85,6 +89,7 @@ function render(minnie) {
     let label = `Column ${col + 1}, row ${row + 1}: ` + (piece === "." ? "empty" : C.NAMES[piece]);
     if (minnie.editing) label += ", tap to change";
     else if (lands) label = `Column ${col + 1}: drop ${C.NAMES[symbol].toLowerCase()} here` + (best ? ", best move" : "");
+    else if (i === last) label += ", last move";
     el.setAttribute("aria-label", label);
   });
 
@@ -97,6 +102,7 @@ function render(minnie) {
   else statusEl.innerHTML = `<span class="ps-dot ${COLOR_CLASS[symbol]}"></span>${C.NAMES[symbol]} to move`;
 
   hintEl.textContent = hintText(minnie, player, over, !minnie.shouldShowBestMove(), aiTurn);
+  undoEl.disabled = !minnie.canUndo();
   turnEl.textContent = C.NAMES[C.symbolOf(C.other(player))] + "'s turn instead";
   turnEl.disabled = aiTurn;
   editEl.textContent = minnie.editing ? "Done" : "Edit board";
@@ -179,6 +185,7 @@ const minnie = new MinnieMax({
       if (minnie.editing) editSpot(minnie, i);
       else play(minnie, i % C.COLS);
     });
+    undoEl.addEventListener("click", () => minnie.undo());
     turnEl.addEventListener("click", () => minnie.switchTurn());
     editEl.addEventListener("click", () => (minnie.editing ? stopEditing(minnie) : minnie.startEditing()));
     clearEl.addEventListener("click", () => {

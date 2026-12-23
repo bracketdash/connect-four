@@ -138,10 +138,22 @@
     return "even";
   }
 
+  /**
+   * The spot the last piece landed on, to mark it on the board. -1 when there isn't one
+   * to show: a new game, or a board that was edited.
+   */
+  function lastMove(history) {
+    const [before, now] = history.length > 1 ? history.slice(-2) : [];
+    if (!before) return -1;
+    const state = normalize(before.state);
+    const col = getMoves(state).find((m) => getNextState(state, before.player, m).state.b === now.state.b);
+    return col === undefined ? -1 : landing(state.b, col);
+  }
+
   const api = {
     COLS, ROWS, SIZE, WIN, NAMES, LINES, initialState, isFull, isOver, landing, getMoves, getNextState,
     makesFour, foursOf, playerToMove, settle, stateFor, normalize, promise, getStateScore, outcome,
-    symbolOf, other,
+    symbolOf, other, lastMove,
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.ConnectFour = api;
