@@ -127,6 +127,48 @@ function hintText(minnie, player, over, playing, aiTurn) {
   return `Best move, looking ${scores[0].depth === 1 ? "1 move" : `${scores[0].depth} moves`} ahead: the ringed spot.`;
 }
 
+/* ---------- showing a move happen ---------- */
+
+/** How many times normal speed to play: the switch in the header (speed.js, shared by all the apps). */
+const rate = () => window.AnimationSpeed?.rate() ?? 1;
+let seen = null;   // the last step drawn, so only a new move is animated
+let falling = null; // the drop running now
+
+/** Stop a piece on its way down: the board is up to date already, so it's just drawn where it lands. */
+function stopMoving() {
+  if (falling) falling.cancel();
+}
+
+/** Drop the last piece in from the top of its column. Only for a new move, not for Undo, editing or a reload. */
+function animate(minnie) {
+  const { history } = minnie;
+  const now = history[history.length - 1], before = history[history.length - 2];
+  minnie.minMoveTime = 700 / rate(); // MinnieMax's next move waits for this one to play out
+  if (now === seen) return; // only a setting changed
+  const isNew = !!before && before === seen;
+  seen = now;
+  stopMoving();
+  if (!isNew || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const at = C.lastMove(history);
+  if (at < 0) return; // the board was edited, or the turn handed over
+  const spot = cells[at];
+  const up = -(Math.floor(at / C.COLS) + 1) * spot.offsetHeight; // just above the board
+  const y = (px, easing) => ({ transform: `translateY(${px}px)`, easing });
+  // It speeds up as it falls, so a drop twice as deep doesn't take twice as long, and bounces a little.
+  const drop = (falling = spot.firstChild.animate([
+    y(up, "cubic-bezier(0.4, 0, 0.8, 0.5)"),
+    { ...y(0, "ease-out"), offset: 0.72 },
+    { ...y(up * 0.05, "ease-in"), offset: 0.86 },
+    y(0),
+  ], { duration: 230 * Math.sqrt(-up / spot.offsetHeight) }));
+  drop.playbackRate = rate();
+  spot.classList.add("landing"); // shows the empty hole until the piece gets there
+  drop.onfinish = drop.oncancel = () => {
+    if (falling === drop) falling = null;
+    if (!falling || falling.effect.target !== spot.firstChild) spot.classList.remove("landing");
+  };
+}
+
 /* ---------- thinking ---------- */
 
 function think(minnie) {
@@ -176,7 +218,10 @@ const minnie = new MinnieMax({
   isGameOver: ({ state }) => C.isOver(state),
   getStateKey: ({ state, player }) => state.b + player,
   isValidState: ({ state }) => C.normalize(state).b === (state && state.b),
-  onChange: ({ minnie }) => think(minnie),
+  onChange: ({ minnie }) => {
+    think(minnie);
+    animate(minnie);
+  },
   onReady: ({ minnie }) => {
     boardEl.addEventListener("click", (e) => {
       const spot = e.target.closest(".spot");
@@ -187,6 +232,7 @@ const minnie = new MinnieMax({
     });
     undoEl.addEventListener("click", () => minnie.undo());
     turnEl.addEventListener("click", () => minnie.switchTurn());
+    editEl.addEventListener("click", stopMoving);
     editEl.addEventListener("click", () => (minnie.editing ? stopEditing(minnie) : minnie.startEditing()));
     clearEl.addEventListener("click", () => {
       if (!minnie.editing) return;

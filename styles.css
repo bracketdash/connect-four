@@ -41,6 +41,25 @@
   box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.14);
 }
 
+/* A hole whose piece is still on its way down (app.js). */
+.spot.landing {
+  position: relative;
+}
+
+.spot.landing::before {
+  background: var(--ps-surface);
+  border-radius: 50%;
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.14);
+  content: "";
+  inset: 5px;
+  position: absolute;
+}
+
+.spot.landing > .ps-dot {
+  position: relative;
+  z-index: 1;
+}
+
 /* The column the AI suggests, with a faint piece where it would land. */
 .spot.best-column {
   background: var(--ps-accent-soft);
