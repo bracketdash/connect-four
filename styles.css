@@ -32,7 +32,7 @@
 
 .spot > .ps-dot {
   --ps-dot-size: calc(var(--spot) - 10px);
-  transition: background-color var(--ps-ease), box-shadow var(--ps-ease), opacity var(--ps-ease);
+  /* No fades here: a piece that moves would still be changing color on its way. */
 }
 
 /* An empty hole. */
