@@ -4,7 +4,7 @@
 2. Play the game as normal: tap a column to drop the next piece into it. Red goes first. Each piece falls down its column, and the last one dropped has a small mark. The arrow at the top right switches between normal and fast animations. (If your device is set to reduce motion, it just appears.)
 3. See the best next move as a faint, ringed piece where it would land, with how the game will go: a forced win (and how soon), or which move holds out longest.
 4. To match a game already in progress, tap Edit board, tap a column to add a piece and tap a piece to change it (red, yellow, gone), then tap Done. Pieces always rest on the ones below. Switch whose turn it is at any time and undo moves (on a phone, with the arrow beside whose turn it is).
-5. Or play against MinnieMax: the control bar has a row for each player: P1 for Red (who moves first) and P2 for Yellow. Choose Low, Mid or High in one row and MinnieMax plays that side by itself, thinking that hard; Manual, the default, is you. *Highlight best move*, under the rows, shows you the best move on your turns; untick it to play on your own. Choose an effort in both rows to watch MinnieMax play itself.
+5. Or play against MinnieMax: the control bar has a row for each player: P1 for Red (who moves first) and P2 for Yellow. Choose Low, Mid or High in one row and MinnieMax plays that side by itself, thinking that hard; Manual, the default, is you. The best move always shows on your turns (*Highlight best move*, under the rows, stays on): this is for finding good moves, not a replacement for the real game. Choose an effort in both rows to watch MinnieMax play itself.
 
 ## How it works
 

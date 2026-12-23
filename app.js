@@ -211,6 +211,7 @@ buildBoard();
 const minnie = new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
+  forceHighlight: "This helper is for finding good moves. It isn't a replacement for Connect 4, so the best move always shows. To play without it, get the real game.",
   initialState: C.initialState(),
   getMoves: ({ state }) => C.getMoves(state),
   getNextState: ({ state, player, move }) => C.getNextState(state, player, move),
