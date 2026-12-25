@@ -1,4 +1,4 @@
-# Connect Four Helper
+# Connect Four Trainer
 
 1. Go here: https://bracketdash.github.io/connect-four/
 2. Play the game as normal: tap a column to drop the next piece into it. Red goes first. Each piece falls down its column, and the last one dropped has a small mark. The arrow at the top right switches between normal and fast animations. (If your device is set to reduce motion, it just appears.)

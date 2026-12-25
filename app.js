@@ -1,5 +1,5 @@
 const C = window.ConnectFour;
-const STORAGE_KEY = "connectfourhelper";
+const STORAGE_KEY = "connectfour";
 const NEXT_PIECE = { ".": "r", r: "y", y: "." };
 const COLOR_CLASS = { r: "ps-dot--red", y: "ps-dot--yellow" };
 
@@ -211,7 +211,7 @@ buildBoard();
 const minnie = new MinnieMax({
   el: document.querySelector(".minniemax"),
   localStorageKey: STORAGE_KEY,
-  forceHighlight: "This helper is for finding good moves. It isn't a replacement for Connect 4, so the best move always shows. To play without it, get the real game.",
+  forceHighlight: "This trainer is for finding good moves. It isn't a replacement for Connect 4, so the best move always shows. To play without it, get the real game.",
   initialState: C.initialState(),
   getMoves: ({ state }) => C.getMoves(state),
   getNextState: ({ state, player, move }) => C.getNextState(state, player, move),
